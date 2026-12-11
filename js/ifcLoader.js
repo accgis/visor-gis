@@ -199,7 +199,7 @@ async function build(bytes) {
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
     const k = maxDim > 1e4 ? 0.001 : maxDim < 1e-3 ? 1000 : 1;
     g.scale.setScalar(k);
-    return { group: g, center: c, k, size: maxDim * k, geo };
+    return { group: g, center: c, min: box.min.clone(), k, size: maxDim * k, geo };
   } finally {
     api.CloseModel(id);
   }
@@ -228,24 +228,27 @@ export async function loadIfc(file, ctx, opts = {}) {
     step = "leyendo el fichero IFC";
     const bytes = await file.arrayBuffer();
     step = "procesando la geometría";
-    const { group, center, k, size, geo } = await build(bytes);
+    const { group, center, min, k, size, geo } = await build(bytes);
 
     let placement = opts.placement || (opts.silent ? { where: "viewer" } : null);
     if (!placement) { // ventana de sistema de referencia y reproyección
       done(); done = () => {};
-      placement = await askPlacement(geo, ctx, tools);
+      placement = await askPlacement(geo, ctx, tools, { c: center, k });
       if (!placement) { disposeGroup(group); return; }
       done = showBusy("Colocando el modelo…");
     }
 
     step = "colocando el modelo";
+    const sc = placement.scale > 0 ? placement.scale : k; // escala de unidades elegida (por defecto, la detectada)
+    group.scale.setScalar(sc);
+    const span = (size / k) * sc;
     const mapMode = placement.where === "map";
     let root, target, sr;
     if (mapMode) {
       const r = await resolvePlacement(placement, ctx, tools);
       sr = new SpatialReference({ wkid: placement.outEpsg });
       target = new Point({ x: r.x, y: r.y, z: r.z, spatialReference: sr });
-      if (placement.anchor === "center") group.position.copy(center).multiplyScalar(-k);
+      if (placement.anchor === "center") group.position.set(-center.x * sc, placement.snap ? -min.y * sc : -center.y * sc, -center.z * sc); // con "apoyar en el terreno", la base del modelo queda a ras
       // IFC (three.js, Y arriba) -> sistema local del mapa (este, norte, arriba), giro y colocación sobre el globo
       const pivot = new T.Group(); pivot.rotation.x = Math.PI / 2; pivot.add(group);
       const rot = new T.Group(); rot.rotation.z = (placement.angle || 0) * Math.PI / 180; rot.add(pivot);
@@ -257,7 +260,7 @@ export async function loadIfc(file, ctx, opts = {}) {
       ensureExternal(ctx, externalRenderers).addRoot(root);
     } else {
       initScene();
-      group.position.copy(center).multiplyScalar(-k);
+      group.position.copy(center).multiplyScalar(-sc);
       scene.add(group);
     }
 
@@ -273,7 +276,7 @@ export async function loadIfc(file, ctx, opts = {}) {
       })
     ];
     if (!mapMode) viewers.set(layer, group);
-    const goTo = () => ctx.sceneView.goTo({ target, tilt: 60, scale: Math.max(150, size * 7) }).catch(() => {});
+    const goTo = () => ctx.sceneView.goTo({ target, tilt: 60, scale: Math.max(150, span * 7) }).catch(() => {});
     layer.zoomHook = async () => { // "Acercar a la capa"
       if (ctx.view().type !== "3d") await ctx.setMode("3D");
       layer.visible = true;

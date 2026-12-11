@@ -58,11 +58,15 @@ export async function resolvePlacement(pl, ctx, tools) {
 }
 
 // Ventana: devuelve { where: "map" | "viewer", inEpsg, outEpsg, x, y, z, angle, anchor, snap } o null si se cancela
-export function askPlacement(geo, ctx, tools) {
+export function askPlacement(geo, ctx, tools, model) { // model: { c: centro del modelo (ejes three.js), k: escala de unidades propuesta }
   return new Promise(resolve => {
     let inEpsg = 4326, x, y, z = 0, angle = 0, anchor = "center";
+    // Coordenadas propias del modelo (centro): este = x, norte = -z, altura = y (three.js usa Y arriba)
+    const own = (sc = model.k) => ({ E: model.c.x * sc, N: -model.c.z * sc, H: model.c.y * sc });
+    const projected = Math.abs(own().E) > 1000 || Math.abs(own().N) > 1000;
     if (geo.map) { inEpsg = geo.crs?.epsg ?? "other"; ({ E: x, N: y, H: z } = geo.map); angle = +(Math.atan2(geo.map.xo, geo.map.xa) * 180 / Math.PI).toFixed(4); anchor = "origin"; }
     else if (geo.site) { ({ lon: x, lat: y, elev: z } = geo.site); anchor = "origin"; }
+    else if (projected) { inEpsg = 25830; ({ E: x, N: y, H: z } = own()); } // el modelo ya viene en coordenadas de mapa
     else { const v = ctx.view(), c = v.center, near = c && v.scale < 2e6; x = near ? c.longitude : ctx.config.initialView.center[0]; y = near ? c.latitude : ctx.config.initialView.center[1]; }
 
     const inList = [...CRS];
@@ -74,13 +78,15 @@ export function askPlacement(geo, ctx, tools) {
     if (geo.crs) { const d = [geo.crs.description, geo.crs.datum && `datum ${geo.crs.datum}`, geo.crs.projection, geo.crs.zone && `zona ${geo.crs.zone}`].filter(Boolean).join(" · "); if (d) lines.push(d); }
     if (geo.map) lines.push(`Origen del modelo (IfcMapConversion): Este ${geo.map.E}, Norte ${geo.map.N}, Altura ${geo.map.H}`);
     if (geo.site) lines.push(`IfcSite: latitud ${geo.site.lat.toFixed(6)}, longitud ${geo.site.lon.toFixed(6)}`);
-    if (!geo.map && !geo.site) lines.push("Sin coordenadas de situación: se propone el centro de la vista actual.");
+    { const o = own(); lines.push(`Coordenadas propias del modelo (centro): Este ${o.E.toFixed(2)}, Norte ${o.N.toFixed(2)}, Altura ${o.H.toFixed(2)}`); }
+    if (!geo.map && !geo.site) lines.push(projected ? "Las coordenadas del propio modelo parecen de un sistema proyectado: se propone ETRS89 UTM 30N con su posición real (cámbialo si no es el tuyo)." : "Sin coordenadas de situación: se propone el centro de la vista actual.");
 
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay";
     overlay.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true" style="width:min(720px,94vw)">
       <h3>Posición del modelo IFC</h3>
       <div class="preview" style="padding:8px 10px;font-size:12px;line-height:1.5">${lines.map(l => `<div>${esc(l)}</div>`).join("")}</div>
+      <div><button id="pOwn" type="button" style="padding:5px 10px;cursor:pointer">Usar las coordenadas del propio modelo</button></div>
       <div class="modal-row">
         <label>Sistema de entrada<select id="pIn">${inList.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></label>
         <label id="pOtherW" hidden>EPSG<input id="pOther" type="number" placeholder="p. ej. 25830"></label>
@@ -90,6 +96,7 @@ export function askPlacement(geo, ctx, tools) {
         <label><span id="pYl"></span><input id="pY" type="number" step="any"></label>
         <label>Altura Z (m)<input id="pZ" type="number" step="any"></label>
         <label>Rotación (° antihorario desde el este)<input id="pA" type="number" step="any"></label>
+        <label>Escala de unidades (× a metros)<input id="pS" type="number" step="any"></label>
       </div>
       <div class="modal-row">
         <label>Sistema de salida<select id="pOut">${CRS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></label>
@@ -102,7 +109,7 @@ export function askPlacement(geo, ctx, tools) {
     const $ = s => overlay.querySelector(s);
     const sIn = $("#pIn"), sOut = $("#pOut");
     sIn.value = inEpsg; sOut.value = 4326; $("#pAnchor").value = anchor;
-    $("#pX").value = x; $("#pY").value = y; $("#pZ").value = z; $("#pA").value = angle;
+    $("#pX").value = x; $("#pY").value = y; $("#pZ").value = z; $("#pA").value = angle; $("#pS").value = model.k;
 
     const inCode = () => (sIn.value === "other" ? +$("#pOther").value : +sIn.value);
     const refresh = () => {
@@ -121,11 +128,17 @@ export function askPlacement(geo, ctx, tools) {
     const onKey = e => { if (e.key === "Escape") close(null); };
     document.addEventListener("keydown", onKey);
     const commit = where => {
-      const r = { where, inEpsg: inCode(), outEpsg: +sOut.value, x: +$("#pX").value, y: +$("#pY").value, z: +$("#pZ").value || 0, angle: +$("#pA").value || 0, anchor: $("#pAnchor").value, snap: $("#pSnap").checked };
+      const r = { where, inEpsg: inCode(), outEpsg: +sOut.value, x: +$("#pX").value, y: +$("#pY").value, z: +$("#pZ").value || 0, angle: +$("#pA").value || 0, anchor: $("#pAnchor").value, snap: $("#pSnap").checked, scale: +$("#pS").value > 0 ? +$("#pS").value : model.k };
       if (where === "map") {
         try { reproject(tools, r.x, r.y, r.inEpsg, r.outEpsg); } catch { return alert("No se puede reproyectar con estos valores. Revisa el sistema de entrada y las coordenadas."); }
       }
       close(r);
+    };
+    $("#pOwn").onclick = () => {
+      const o = own(+$("#pS").value > 0 ? +$("#pS").value : model.k);
+      if (inCode() === 4326) sIn.value = 25830; // coordenadas de mapa: sistema proyectado
+      $("#pX").value = +o.E.toFixed(3); $("#pY").value = +o.N.toFixed(3); $("#pZ").value = +o.H.toFixed(3); $("#pA").value = 0; $("#pAnchor").value = "center";
+      refresh();
     };
     $("#pCancel").onclick = () => close(null);
     $("#pViewer").onclick = () => commit("viewer");
