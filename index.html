@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visor Web GIS</title>
+  <script>
+    // Muestra los errores de JavaScript en pantalla (útil para diagnosticar). Se puede borrar este bloque.
+    function showErr(m) {
+      var d = document.getElementById("errBox");
+      if (!d) { d = document.createElement("pre"); d.id = "errBox"; document.documentElement.appendChild(d); }
+      d.style.cssText = "position:fixed;bottom:0;left:0;right:0;max-height:40%;overflow:auto;margin:0;padding:8px;background:#fee;color:#900;z-index:99999;font-size:12px;white-space:pre-wrap";
+      d.textContent += m + "\n";
+    }
+    window.addEventListener("error", function (e) { showErr("ERROR: " + e.message + " [" + (e.filename || "") + ":" + (e.lineno || "") + "]"); }, true);
+    window.addEventListener("unhandledrejection", function (e) { showErr("PROMESA: " + ((e.reason && e.reason.message) || e.reason)); });
+  </script>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+  <link rel="stylesheet" href="https://js.arcgis.com/4.31/esri/themes/light/main.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://js.arcgis.com/4.31/"></script>
+</head>
+<body>
+  <header id="header">
+    <button id="btnSidebar" title="Mostrar/ocultar panel">☰</button>
+    <h1 id="title">Visor Web GIS</h1>
+    <div class="group" id="tools"></div>
+    <div class="spacer"></div>
+    <div class="group">
+      <button id="btnVector" class="active">Mapa</button>
+      <button id="btnImagery">Imágenes</button>
+    </div>
+    <div class="group">
+      <button id="btn2D" class="active">2D</button>
+      <button id="btn3D">3D</button>
+    </div>
+    <button id="btnSaveCfg" title="Guardar configuración" aria-label="Guardar configuración"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></button>
+    <button id="btnLogin">Iniciar sesión</button>
+  </header>
+  <main>
+    <aside id="sidebar">
+      <h2>Capas</h2>
+      <section class="vsec"><h3>Vista 2D</h3><ul id="list2d" class="layer-list"></ul></section>
+      <section class="vsec"><h3>Vista 3D</h3><ul id="list3d" class="layer-list"></ul></section>
+      <section class="vsec"><h3>Mapa base</h3><ul id="listBase" class="layer-list"></ul></section>
+    </aside>
+    <div id="mapArea">
+      <div id="viewDiv"></div>
+      <div id="ifcView"></div>
+      <button id="btnEdit" title="Edición" aria-label="Edición">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </button>
+      <div id="editPanel" hidden></div>
+    </div>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

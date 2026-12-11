@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Diagnóstico del visor</title>
+  <link rel="stylesheet" href="https://js.arcgis.com/4.31/esri/themes/light/main.css">
+  <style>
+    html, body { height:100%; margin:0; font-family:system-ui,sans-serif; }
+    body { display:flex; }
+    #log { width:420px; padding:12px; font-size:13px; overflow:auto; background:#f5f7fa; white-space:pre-wrap; }
+    #map { flex:1; }
+    .ok { color:#0a7a2f } .ko { color:#b00020 }
+  </style>
+  <script src="https://js.arcgis.com/4.31/"></script>
+</head>
+<body>
+  <div id="log"><b>Diagnóstico</b>\n</div>
+  <div id="map"></div>
+  <script>
+    const log = (t, ok) => { const s = document.createElement("div"); s.className = ok === undefined ? "" : ok ? "ok" : "ko"; s.textContent = (ok === undefined ? "• " : ok ? "✔ " : "✘ ") + t; document.getElementById("log").appendChild(s); };
+    window.addEventListener("error", e => log("ERROR: " + e.message, false), true);
+    window.addEventListener("unhandledrejection", e => log("PROMESA: " + ((e.reason && e.reason.message) || e.reason), false));
+
+    log(navigator.userAgent);
+    const c = document.createElement("canvas");
+    log("WebGL2: " + !!c.getContext("webgl2"), !!c.getContext("webgl2"));
+    log("WebGL1: " + !!c.getContext("webgl"), !!c.getContext("webgl"));
+    log("SDK cargado ($arcgis): " + (typeof $arcgis !== "undefined"), typeof $arcgis !== "undefined");
+
+    const urls = {
+      "Servidor arcgis.com": "https://www.arcgis.com/sharing/rest?f=json",
+      "Mapa base Esri (vector)": "https://basemaps.arcgis.com/arcgis/rest/services/World_Basemap_v2/VectorTileServer?f=json",
+      "Mapa base OpenStreetMap": "https://tile.openstreetmap.org/0/0/0.png"
+    };
+    for (const [n, u] of Object.entries(urls)) {
+      fetch(u, { mode: "no-cors" }).then(() => log("Red: " + n, true)).catch(e => log("Red BLOQUEADA: " + n + " (" + e.message + ")", false));
+    }
+
+    (async () => {
+      try {
+        const [Map, MapView] = await $arcgis.import(["@arcgis/core/Map.js", "@arcgis/core/views/MapView.js"]);
+        log("Módulos del SDK importados", true);
+        const view = new MapView({ container: "map", map: new Map({ basemap: "osm" }), center: [-3.7, 40.4], zoom: 6 });
+        await view.when();
+        log("MapView creada: el mapa debería verse a la derecha", true);
+      } catch (e) { log("Fallo creando el mapa: " + e.message, false); }
+    })();
+  </script>
+</body>
+</html>
