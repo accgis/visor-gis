@@ -3,6 +3,7 @@ import { loadWorkspace, saveWorkspace, clearWorkspace, listLayers } from "./stor
 import { createServiceLayer } from "./layers.js";
 import { restoreFileLayer } from "./fileLoader.js";
 import { loadIfc } from "./ifcLoader.js";
+import { loadDtm } from "./dtmLoader.js";
 import { createGroup, addToGroup, deleteGroup } from "./groups.js";
 
 export { loadWorkspace, clearWorkspace };
@@ -21,7 +22,7 @@ export async function snapshot(ctx) {
   const layers = [];
   for (const [layer, e] of ctx.entries) {
     const item = { title: layer.title, visible: layer.visible, opacity: layer.opacity, groupId: e.group?.id ?? null };
-    if (e.source?.kind === "ifc") item.source = e.source;
+    if (e.source?.kind === "ifc" || e.source?.kind === "dtm") item.source = e.source;
     else if (layer.type === "geojson" && layer.url?.startsWith("blob:")) item.source = {
       kind: "geojson", data: await (await fetch(layer.url)).json(), renderer: await rendererJson(layer),
       hasZ: layer.elevationInfo?.mode === "absolute-height", csvId: e.meta?.csvId,
@@ -45,6 +46,7 @@ export async function restoreWorkspace(ctx, ws) {
     try {
       const s = item.source;
       const layer = s.kind === "ifc" ? await loadIfc(new File([s.file], `${item.title}.ifc`), ctx, { silent: true, title: item.title, placement: s.placement })
+        : s.kind === "dtm" ? await loadDtm(new File([s.file], `${item.title}.tif`), ctx, { silent: true, epsg: s.epsg, title: item.title })
         : s.kind === "geojson" ? await restoreFileLayer(item, ctx, legacy)
         : await createServiceLayer(ctx, { id: s.id, type: s.type, url: s.url, title: item.title, secured: s.secured, visible: item.visible, removable: s.removable });
       const e = ctx.entries.get(layer);

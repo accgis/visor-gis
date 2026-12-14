@@ -66,6 +66,9 @@ La última sección de la lista, **Mapa base**, muestra el mapa base actual (Map
 ## Cargar servicios por URL
 Botón **URL** del encabezado. Detecta el tipo por la dirección o se elige en la lista: ArcGIS REST (FeatureServer, MapServer, VectorTileServer, ImageServer, SceneServer), WMS, WMTS, y ficheros remotos GeoJSON, KML/KMZ y CSV. Un FeatureServer con varias capas añade una capa por cada una. Si el servicio es privado se pide el login de ArcGIS; los servicios de otros dominios deben permitir CORS. Las capas añadidas por URL se guardan con la configuración (botón de disco).
 
+## Cargar un modelo digital del terreno (GeoTIFF)
+Con **Cargar archivo** (o arrastrando) se aceptan ficheros `.tif` / `.tiff` de elevación. Pasa a la vista 3D y crea, con geotiff.js, el relieve del MDT (una capa de elevación única que combina el terreno mundial de Esri con los MDT cargados, que mandan donde tienen datos) y una imagen coloreada por altura con sombreado para localizarlo. El sistema de coordenadas se lee del propio TIFF (si no lo trae, se pregunta el EPSG). Aparece como una capa en Vista 3D (visibilidad, transparencia de la imagen, zoom, duplicar, eliminar) y se guarda con la configuración. Límite: se lee hasta 4096 px por lado (si es mayor, se remuestrea).
+
 ## Cargar IFC (3D)
 Botón **IFC** del encabezado. Tras elegir el fichero aparece una ventana que muestra el sistema de referencia que declara el IFC (IfcProjectedCRS / IfcMapConversion / IfcSite), si lo tiene. Ahí eliges el **sistema de entrada** (el detectado u otro EPSG), las coordenadas y el giro del modelo, el **sistema de salida** (WGS84 por defecto) y si se apoya sobre el terreno; la posición se reproyecta al vuelo y se muestra antes de aceptar.
 - **Colocar en el mapa**: el modelo se dibuja sobre el globo de la vista 3D, en su posición reproyectada (renderizador externo de Esri con three.js).

@@ -97,7 +97,7 @@ $("btn3D").onclick = () => setMode("3D");
 step = "herramientas personalizadas";
 // Herramientas personalizadas
 // Carga de ficheros externos (botón "Cargar archivo" o arrastrar al mapa)
-const fileInput = Object.assign(document.createElement("input"), { type: "file", multiple: true, accept: ".csv,.txt,.kml,.kmz,.geojson,.json,.gpx" });
+const fileInput = Object.assign(document.createElement("input"), { type: "file", multiple: true, accept: ".csv,.txt,.kml,.kmz,.geojson,.json,.gpx,.tif,.tiff" });
 fileInput.onchange = () => { loadFiles([...fileInput.files], ctx); fileInput.value = ""; };
 $("viewDiv").addEventListener("dragover", e => e.preventDefault());
 $("viewDiv").addEventListener("drop", e => { e.preventDefault(); loadFiles([...e.dataTransfer.files], ctx); });

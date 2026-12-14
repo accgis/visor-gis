@@ -28,6 +28,7 @@ async function loadFile(file, ctx) {
   const ext = file.name.split(".").pop().toLowerCase();
   const name = file.name.replace(/\.[^.]+$/, "");
   let geojson, styles = null;
+  if (ext === "tif" || ext === "tiff") return (await import("./dtmLoader.js")).loadDtm(file, ctx); // modelo digital del terreno (GeoTIFF)
   if (ext === "csv" || ext === "txt") return addCsv(await file.text(), name, ctx);
   if (ext === "geojson" || ext === "json") geojson = JSON.parse(await file.text());
   else if (ext === "gpx") geojson = (await getToGeoJSON()).gpx(parseXml(await file.text()));
