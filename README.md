@@ -3,16 +3,23 @@
 Visor basado en ArcGIS Maps SDK for JavaScript 4.31 (CDN), HTML, CSS y JS (módulos ES).
 
 ## Estructura
-- `index.html` – maqueta
+- `index.html` – maqueta (incluye el importmap de three.js)
 - `css/styles.css` – estilos
-- `js/config.js` – título, capas, mapas base, OAuth
-- `js/layers.js` – carga de capas y panel
-- `js/auth.js` – login ArcGIS Online
-- `js/fileLoader.js` – carga de ficheros locales (CSV, GeoJSON, KML, KMZ, GPX)
-- `js/storage.js` – almacenamiento local (IndexedDB) de capas guardadas
-- `js/csvDialog.js` – vista previa y selección de columnas para CSV
-- `js/tools/index.js` – herramientas personalizadas (añade aquí las nuevas)
 - `js/main.js` – arranque del visor
+- `js/config.js` – título, capas, mapas base, OAuth
+- `js/layers.js` – panel de capas (secciones 2D/3D, menú ⋮)
+- `js/groups.js` – grupos de capas
+- `js/layerInfo.js` – propiedades y tabla de atributos
+- `js/basemapEntry.js` – entrada "Mapa base"
+- `js/auth.js` – login ArcGIS Online
+- `js/fileLoader.js` – carga de ficheros (CSV, GeoJSON, KML, KMZ, GPX y TIFF de terreno)
+- `js/csvDialog.js` – vista previa y columnas X/Y/Z de CSV
+- `js/urlLoader.js` – servicios web por URL
+- `js/ifcLoader.js`, `js/ifcPlace.js` – modelos IFC y su georreferenciación
+- `js/dtmLoader.js` – modelos digitales del terreno (GeoTIFF)
+- `js/workspace.js`, `js/storage.js` – guardado de la configuración (IndexedDB)
+- `js/ui.js` – menús, diálogos y avisos
+- `js/tools/index.js`, `js/tools/edit.js` – herramientas del encabezado y edición
 - `oauth-callback.html` – página de retorno del login OAuth
 
 ## Cómo ejecutarlo en Mac
@@ -54,7 +61,7 @@ Pulsa `Cmd + Shift + R` en el navegador. No hace falta reiniciar el servidor.
 Abre la consola del navegador (Chrome: `Cmd + Opción + J`; en Safari, activa antes el menú Desarrollo en Ajustes > Avanzado) y revisa los errores. Comprueba también que tienes conexión a internet, porque el SDK se descarga de `js.arcgis.com`.
 
 ## Cargar ficheros externos
-Botón **Cargar archivo** del encabezado, o arrastrando los ficheros sobre el mapa. Formatos: CSV, GeoJSON/JSON, KML, KMZ y GPX.
+Botón **Cargar archivo** del encabezado, o arrastrando los ficheros sobre el mapa. Formatos: CSV, GeoJSON/JSON, KML, KMZ, GPX y TIFF de terreno (ver más abajo).
 - CSV: antes de cargarlo sale una vista previa donde eliges el separador, las columnas X, Y y Z (opcional) y el sistema de coordenadas (WGS84, ETRS89 UTM 28-31N, Web Mercator u otro EPSG; se reproyecta a WGS84 en el navegador). Detecta nombres habituales (lat/lon, x/y, este/norte...) y acepta coma decimal. Con Z, los puntos se colocan a esa altura en 3D.
 - KML/KMZ: se respetan colores, grosores, relleno e iconos (también los incluidos dentro del KMZ); no se importan etiquetas ni estilos avanzados. GPX se dibuja con símbolos por defecto. Si mezcla puntos, líneas y polígonos, se crea una capa por cada tipo.
 - Los datos no se suben a ningún servidor. Cada capa se quita con la ✕ del panel.
@@ -73,6 +80,7 @@ Con **Cargar archivo** (o arrastrando) se aceptan ficheros `.tif` / `.tiff` de e
 Botón **IFC** del encabezado. Tras elegir el fichero aparece una ventana que muestra el sistema de referencia que declara el IFC (IfcProjectedCRS / IfcMapConversion / IfcSite), si lo tiene. Ahí eliges el **sistema de entrada** (el detectado u otro EPSG), las coordenadas y el giro del modelo, el **sistema de salida** (WGS84 por defecto) y si se apoya sobre el terreno; la posición se reproyecta al vuelo y se muestra antes de aceptar.
 - **Colocar en el mapa**: el modelo se dibuja sobre el globo de la vista 3D, en su posición reproyectada (renderizador externo de Esri con three.js).
 - **Solo ver el modelo**: visor 3D propio superpuesto al mapa, sin georreferenciar (en 2D vuelve el mapa).
+**Consulta de elementos:** al pinchar en un elemento del modelo se resalta y se abre una ventana con sus datos (clase IFC, nombre, GlobalId, atributos y conjuntos de propiedades y cantidades). En modo mapa es la ventana emergente habitual del visor; en modo "solo ver" es una ventana equivalente dentro del visor propio.
 El IFC aparece en la lista de capas (Vista 3D): visibilidad, Acercar, Transparencia, Duplicar y Eliminar. El fichero y su posición se guardan con la configuración (botón de disco).
 
 ## Lista de capas, grupos y configuración

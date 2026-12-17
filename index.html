@@ -47,11 +47,25 @@
     <div id="mapArea">
       <div id="viewDiv"></div>
       <div id="ifcView"></div>
-      <button id="btnEdit" title="Edición" aria-label="Edición">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-      </button>
-      <div id="editPanel" hidden></div>
+      <div id="mapToolsStack">
+        <button id="btnEdit" title="Edición" aria-label="Edición">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </button>
+        <button id="btnTool2" title="Huella CO₂" aria-label="Huella CO₂">CO<sub>2</sub></button>
+        <button id="btnTool3" title="Cálculo de rutas" aria-label="Cálculo de rutas">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="19" r="2.5" fill="currentColor"/><circle cx="19" cy="5" r="2.5" fill="currentColor"/><line x1="7" y1="17" x2="17" y2="7"/></svg>
+        </button>
+        <button id="btnTool4" title="Herramienta 4" aria-label="Herramienta 4">4</button>
+        <button id="btnTool5" title="Herramienta 5" aria-label="Herramienta 5">5</button>
+      </div>
     </div>
+    <aside id="editPanel" class="right-panel hidden" aria-label="Panel de herramienta">
+      <div class="rp-head">
+        <h2 id="rpTitle">Edición</h2>
+        <button id="rpClose" type="button" title="Cerrar panel" aria-label="Cerrar panel">✕</button>
+      </div>
+      <div id="rpBody" class="rp-body"></div>
+    </aside>
   </main>
   <script type="module" src="js/main.js"></script>
 </body>

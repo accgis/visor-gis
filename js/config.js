@@ -14,7 +14,7 @@ export const config = {
       url: "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/USA_States_Generalized_Boundaries/FeatureServer/0"
     },
     {
-      id: "survey123", title: "Survey123 (protegida)", type: "feature", visible: false, secured: true,
+      id: "survey123", title: "Survey123 (protegida)", type: "feature", visible: true, secured: true,
       url: "https://services-eu1.arcgis.com/uLFBZVzvULQJnW7N/arcgis/rest/services/survey123_e2f0dfd952c74718b32eebca59fa4a43/FeatureServer/0"
     }
     // { id:"privada", title:"Mi capa protegida", type:"feature", secured:true, visible:false, url:"https://services.arcgis.com/XXXX/arcgis/rest/services/MiCapa/FeatureServer/0" }

@@ -4,6 +4,8 @@ import { loadFiles, restoreSavedLayers } from "./fileLoader.js";
 import { initAuth, toggleLogin } from "./auth.js";
 import { tools } from "./tools/index.js";
 import { initEditTool } from "./tools/edit.js";
+import { initCarbonTool } from "./tools/carbon.js";
+import { initRoutesTool } from "./tools/routes.js";
 import { loadWorkspace, restoreWorkspace, saveConfig, clearWorkspace } from "./workspace.js";
 import { showMenu, toast } from "./ui.js";
 import { initBasemapEntry, applyBasemap } from "./basemapEntry.js";
@@ -105,6 +107,13 @@ $("viewDiv").addEventListener("drop", e => { e.preventDefault(); loadFiles([...e
 step = "recuperando capas guardadas";
 await restoreSavedLayers(ctx);
 initEditTool(ctx);
+initCarbonTool(ctx);
+initRoutesTool(ctx);
+
+// Botones laterales 4 a 5 preparados para futuras herramientas
+for (const n of [4, 5]) {
+  $(`btnTool${n}`).onclick = () => toast(`Herramienta ${n} pendiente de configurar`);
+}
 
 $("btnSaveCfg").onclick = e => showMenu(e.currentTarget, [
   { label: "Guardar configuración", run: async () => { await saveConfig(ctx); toast("Configuración guardada"); } },
